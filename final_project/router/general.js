@@ -12,7 +12,7 @@ public_users.post("/register", (req,res) => {
     return res.status(400).json({ message: "Username and password are required" });
   }
   // Checks if the user already exists
-  if (users.find(user => user.username === username)) {
+  if (isValid(username)) {
     return res.status(400).json({ message: "Username already exists" });
   }
   users.push({ username, password });

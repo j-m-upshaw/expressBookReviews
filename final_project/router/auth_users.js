@@ -7,11 +7,36 @@ let users = [];
 
 const isValid = (username)=>{ //returns boolean
 //write code to check is the username is valid
+  // Filter the users array for any user with the same username
+    let userswithsamename = users.filter((user) => {
+        return user.username === username;
+    });
+    // Return true if any user with the same username is found, otherwise false
+    if (userswithsamename.length > 0) {
+        return true;
+    } else {
+        return false;
+    }
 }
 
 const authenticatedUser = (username,password)=>{ //returns boolean
 //write code to check if username and password match the one we have in records.
+  // Filter the users array for any user with the same username and password
+    let validusers = users.filter((user) => {
+        return (user.username === username && user.password === password);
+    });
+    // Return true if any valid user is found, otherwise false
+    if (validusers.length > 0) {
+        return true;
+    } else {
+        return false;
+    }
 }
+
+//Display all users
+regd_users.get("/users", (req, res) => {
+  res.json(users);
+});
 
 //only registered users can login
 regd_users.post("/customer/login", (req,res) => {
@@ -21,18 +46,27 @@ regd_users.post("/customer/login", (req,res) => {
     return res.status(400).json({ message: "Username and password are required" });
   }
   // Check if the user is registered
-  if (!users.find(user => user.username === username && user.password === password)) {
+  if (authenticatedUser(username, password)) {
+    // Generate a JWT token
+    const token = jwt.sign({ username }, 'your_secret_key', { expiresIn: '1h' });
+    return res.json({ message: "Login successful", token });
+  } else {
     return res.status(401).json({ message: "Invalid username or password" });
   }
-  // Generate a JWT token
-  const token = jwt.sign({ username }, 'your_secret_key', { expiresIn: '1h' });
-  res.json({ message: "Login successful", token });
 });
 
 // Add a book review
 regd_users.put("/auth/review/:isbn", (req, res) => {
-  //Write your code here
-  return res.status(300).json({message: "Yet to be implemented"});
+  const isbn = req.params.isbn;
+  const { review } = req.body;
+  const username = req.user.username; // Assuming the username is stored in the JWT payload
+  const book = books[isbn];
+  if (book) {
+    book.reviews.push({ username, review });
+    res.json({ message: "Review added successfully" });
+  } else {
+    res.status(404).json({ message: "Book not found" });
+  }
 });
 
 module.exports.authenticated = regd_users;
