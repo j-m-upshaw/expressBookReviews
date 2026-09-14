@@ -29,3 +29,24 @@ Invoke-RestMethod -Uri "http://localhost:5000/author/testauthor" -Method Get
 ```
 
 ---
+
+## Test the User Registration API Endpoint
+
+To register a new user, use the following PowerShell command:
+
+```powershell
+Invoke-RestMethod -Uri "http://localhost:5000/register" -Method Post -ContentType "application/json" -Body '{"username": "newuser", "password": "mypassword"}'
+```
+
+---
+
+## Test the User Login API Endpoint
+
+To login as a registered user, use the following Powershell command:
+
+```powershell
+Invoke-RestMethod -Uri "http://localhost:5000/customer/login" -Method Post -ContentType "application/json" -Body '{"username": "newuser", "password": "mypassword"}'
+```
+
+---
+

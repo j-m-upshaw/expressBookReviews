@@ -39,7 +39,9 @@ regd_users.get("/users", (req, res) => {
 });
 
 //only registered users can login
-regd_users.post("/customer/login", (req,res) => {
+//url: /customer/login
+//url: was changed to /customer/login from /customer/customer/login to match the route in index.js
+regd_users.post("/login", (req,res) => {
   const { username, password } = req.body;
   // Check if username and password are provided
   if (!username || !password) {

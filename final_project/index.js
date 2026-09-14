@@ -2,6 +2,7 @@ const express = require('express');
 const jwt = require('jsonwebtoken');
 const session = require('express-session')
 const customer_routes = require('./router/auth_users.js').authenticated;
+// console.log('customer_routes:', customer_routes);
 const genl_routes = require('./router/general.js').general;
 
 const app = express();
