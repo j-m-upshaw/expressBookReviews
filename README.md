@@ -40,6 +40,16 @@ Invoke-RestMethod -Uri "http://localhost:5000/register" -Method Post -ContentTyp
 
 ---
 
+## Test to see all Registered Users
+
+To see all registered users, use the following Powershell command:
+
+```powershell
+Invoke-RestMethod -Uri "http://localhost:5000/customer/users" -Method Get
+```
+
+---
+
 ## Test the User Login API Endpoint
 
 To login as a registered user, use the following Powershell command:

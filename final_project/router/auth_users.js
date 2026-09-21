@@ -71,6 +71,25 @@ regd_users.put("/auth/review/:isbn", (req, res) => {
   }
 });
 
+//modify a book review
+regd_users.put("/auth/review/:isbn", (req, res) => {
+  const isbn = req.params.isbn;
+  const { review } = req.body;
+  const username = req.user.username;
+  const book = books[isbn];
+  if (book) {
+    const reviewIndex = book.reviews.findIndex((r) => r.username === username);
+    if (reviewIndex !== -1) {
+      book.reviews[reviewIndex].review = review;
+      res.json({ message: "Review updated successfully" });
+    } else {
+      res.status(404).json({ message: "Review not found" });
+    }
+  } else {
+    res.status(404).json({ message: "Book not found" });
+  }
+});
+
 module.exports.authenticated = regd_users;
 module.exports.isValid = isValid;
 module.exports.users = users;
