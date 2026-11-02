@@ -2,6 +2,7 @@ const express = require('express');
 const jwt = require('jsonwebtoken');
 let books = require("./booksdb.js");
 const regd_users = express.Router();
+const SECRET = "access"; // <-- Add this line at the top
 
 let users = [];
 
@@ -50,44 +51,100 @@ regd_users.post("/login", (req,res) => {
   // Check if the user is registered
   if (authenticatedUser(username, password)) {
     // Generate a JWT token
-    const token = jwt.sign({ username }, 'your_secret_key', { expiresIn: '1h' });
+    const token = jwt.sign({ username }, SECRET, { expiresIn: '1h' });
     return res.json({ message: "Login successful", token });
   } else {
     return res.status(401).json({ message: "Invalid username or password" });
   }
 });
 
+// Old add book review route (commented out)
 // Add a book review
+// regd_users.put("/auth/review/:isbn", (req, res) => {
+//   const isbn = req.params.isbn;
+//   const { review } = req.body;
+//   const username = req.user.username; // Assuming the username is stored in the JWT payload
+//   const book = books[isbn];
+
+//   // console.log('Book object:', book);
+
+//   if (book) {
+//     // console.log('Type of reviews:', typeof book.reviews);
+//     if (Array.isArray(book.reviews)) {
+//       // console.log('Adding review:', { username, review });
+//       book.reviews.push({ username, review });
+//       res.json({ message: "Review added successfully" });
+//     } else {
+//       // console.log('reviews is not an array, current value:', book.reviews);
+//       return res.status(500).json({ message: "Reviews property is not an array" });
+//     }
+//   } else {
+//     // // console.log('Book not found for ISBN:', isbn);
+//     res.status(404).json({ message: "Book not found" });
+//   }
+// });
+
+//Modify or Add a book review for only one user review per ISBN
 regd_users.put("/auth/review/:isbn", (req, res) => {
-  const isbn = req.params.isbn;
+  const { isbn } = req.params;
   const { review } = req.body;
-  const username = req.user.username; // Assuming the username is stored in the JWT payload
+  const username = req.user?.username;
   const book = books[isbn];
-  if (book) {
-    book.reviews.push({ username, review });
-    res.json({ message: "Review added successfully" });
-  } else {
-    res.status(404).json({ message: "Book not found" });
+
+  // check if the username is present in the request (from JWT payload) and if the book exists
+  if (!username) {
+    return res.status(401).json({ message: "Authenticated username missing" });
   }
+  if (!book) {
+    return res.status(404).json({ message: "Book not found" });
+  }
+  if (typeof review !== "string" || !review.trim()) {
+    return res.status(400).json({ message: "A non-empty review is required" });
+  }
+
+  // Ensure the data has the expected shape.
+  if (!Array.isArray(book.reviews)) {
+    book.reviews = [];
+  }
+
+  const existingReview = book.reviews.find(r => r.username === username);
+
+  if (existingReview) {
+    // console.log("Previous review:", existingReview.review);
+    // console.log("New review:", review);
+
+    existingReview.review = review;
+    return res.json({ message: "Review updated successfully", review: existingReview.review });
+  }
+
+  // console.log("No previous review found for user:", username);
+  // console.log("New review:", review);
+
+  book.reviews.push({ username, review });
+  return res.status(201).json({ message: "Review added successfully", review: { username, review } });
 });
 
-//modify a book review
-regd_users.put("/auth/review/:isbn", (req, res) => {
-  const isbn = req.params.isbn;
-  const { review } = req.body;
-  const username = req.user.username;
+//Delete a book review for only one user review per ISBN
+regd_users.delete("/auth/review/:isbn", (req, res) => {
+  const { isbn } = req.params;
+  const username = req.user?.username;
   const book = books[isbn];
-  if (book) {
-    const reviewIndex = book.reviews.findIndex((r) => r.username === username);
-    if (reviewIndex !== -1) {
-      book.reviews[reviewIndex].review = review;
-      res.json({ message: "Review updated successfully" });
-    } else {
-      res.status(404).json({ message: "Review not found" });
-    }
-  } else {
-    res.status(404).json({ message: "Book not found" });
+
+  if (!username) {
+    return res.status(401).json({ message: "Authenticated username missing" });
   }
+  if (!book) {
+    return res.status(404).json({ message: "Book not found" });
+  }
+
+  const reviewIndex = book.reviews.findIndex(r => r.username === username);
+
+  if (reviewIndex === -1) {
+    return res.status(404).json({ message: "Review not found" });
+  }
+
+  book.reviews.splice(reviewIndex, 1);
+  return res.json({ message: "Review deleted successfully" });
 });
 
 module.exports.authenticated = regd_users;

@@ -60,3 +60,12 @@ Invoke-RestMethod -Uri "http://localhost:5000/customer/login" -Method Post -Cont
 
 ---
 
+## Allows a User to Add or Modify a Review
+
+To add a review or modify a review as a registered user, use the following Powershell command: 
+```powershell
+Invoke-RestMethod -Uri "http://localhost:5000/customer/auth/review/1" -Method Put -ContentType "application/json" -Headers @{ Authorization = "Bearer $token" } -Body @{ review = "This is the initial review." } | ConvertTo-Json
+```
+
+## Allows a User to Delete a Review
+

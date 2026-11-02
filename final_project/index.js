@@ -4,6 +4,7 @@ const session = require('express-session')
 const customer_routes = require('./router/auth_users.js').authenticated;
 // console.log('customer_routes:', customer_routes);
 const genl_routes = require('./router/general.js').general;
+const SECRET = "access"; // Use this secret for signing and verifying
 
 const app = express();
 
@@ -17,19 +18,19 @@ app.use("/customer/auth/*", function auth(req, res, next) {
     const authHeader = req.headers['authorization'];
     if (authHeader && authHeader.startsWith('Bearer ')) {
         const token = authHeader.slice(7); // Remove 'Bearer '
-        console.log('Received token:', token);
-        jwt.verify(token, "access", (err, user) => {
+        // console.log('Received token:', token);
+        jwt.verify(token, SECRET, (err, user) => {
             if (!err) {
-                console.log('Token verified, user:', user);
+                // console.log('Token verified, user:', user);
                 req.user = user;
                 next(); // Proceed to middleware or route handler
             } else {
-                console.log('JWT verify error:', err);
+                // console.log('JWT verify error:', err);
                 return res.status(403).json({ message: "User not authenticated" });
             }
         });
     } else {
-        console.log('No authorization header or wrong format');
+        // console.log('No authorization header or wrong format');
         return res.status(403).json({ message: "User not logged in" });
     }
 });
