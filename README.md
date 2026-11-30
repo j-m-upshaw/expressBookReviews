@@ -69,3 +69,11 @@ Invoke-RestMethod -Uri "http://localhost:5000/customer/auth/review/1" -Method Pu
 
 ## Allows a User to Delete a Review
 
+To delete a review as a registered user using the books ISBN(book id number), use the following Powershell command:
+```powershell
+Invoke-RestMethon -Uri "http://localhost:5000/customer/auth/review/$isbn" -Method Delete -Headers
+@{ Authorization = "Bearer $token" }
+ConvertTo-Json
+```
+
+
