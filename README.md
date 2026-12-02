@@ -30,6 +30,16 @@ Invoke-RestMethod -Uri "http://localhost:5000/author/testauthor" -Method Get
 
 ---
 
+## Test the Get all books based on a title
+
+To find all books with the given title, use the following PowerShell command:
+
+```powershell
+Invoke-RestMethod -Uri "http://localhost:5000/title/The Divine Comedy" -Method Get
+```
+
+---
+
 ## Test the User Registration API Endpoint
 
 To register a new user, use the following PowerShell command:

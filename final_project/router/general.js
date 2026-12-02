@@ -89,14 +89,30 @@ public_users.get('/author/:author', async (req, res) => {
 });
 
 // Get all books based on title
-public_users.get('/title/:title',function (req, res) {
-  const title = req.params.title;
-  const titledBooks = Object.values(books).filter(book => book.title.toLowerCase() === title.toLowerCase());
-  if (titledBooks.length > 0) {
-    // res.sendStatus(200).json(JSON.stringify(titledBooks, null, 4)); Was only giving OK as a response, not the actual data. Changed to res.status(200).json(titledBooks) to send the data back with a 200 status code.
-    res.status(200).json(titledBooks);
-  } else {
-    res.status(404).json({ message: "Books with this title not found" });
+// public_users.get('/title/:title',function (req, res) {
+//   const title = req.params.title;
+//   const titledBooks = Object.values(books).filter(book => book.title.toLowerCase() === title.toLowerCase());
+//   if (titledBooks.length > 0) {
+//     // res.sendStatus(200).json(JSON.stringify(titledBooks, null, 4)); Was only giving OK as a response, not the actual data. Changed to res.status(200).json(titledBooks) to send the data back with a 200 status code.
+//     res.status(200).json(titledBooks);
+//   } else {
+//     res.status(404).json({ message: "Books with this title not found" });
+//   }
+// });
+
+// Get all books based on title (new version with error handling using try-catch/Async-await)
+public_users.get('/title/:title', async (req, res) => {
+  try {
+    const title = req.params.title;
+    const titledBooks = Object.values(books).filter(book => book.title.toLowerCase() === title.toLowerCase());
+    if (titledBooks.length > 0) {
+      res.json(titledBooks);
+    } else {
+      res.status(404).json({ message: "Books with this title not found" });
+    }
+  } catch (error) {
+    console.error("Failed to get books by title:", error);
+    res.status(500).json({ error: "Unable to retrieve books" });
   }
 });
 
