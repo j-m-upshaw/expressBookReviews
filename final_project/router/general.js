@@ -24,7 +24,7 @@ public_users.post("/register", (req,res) => {
 //   res.send(JSON.stringify(books, null, 4));
 // });
 
-// Get the book list available in the shop (new version with error handling using try-catch/Promise)
+// Get the book list available in the shop (new version with error handling using try-catch/Async-await)
 public_users.get("/", async (req, res) => {
   try {
     res.json(books);
@@ -35,16 +35,32 @@ public_users.get("/", async (req, res) => {
 });
 
 // Get book details based on ISBN
-public_users.get('/isbn/:isbn',function (req, res) {
+// public_users.get('/isbn/:isbn',function (req, res) {
+//     const isbn = req.params.isbn;
+//     const book = books[isbn];
+//     if (book) {
+//         res.send(JSON.stringify(book, null, 4));
+//     } else {
+//         res.status(404).json({ message: "Book not found"});
+//     }
+//  });
+
+// Get book details based on ISBN (new version with error handling using try-catch/Async-await)
+public_users.get('/isbn/:isbn', async (req, res) => {
+  try {
     const isbn = req.params.isbn;
     const book = books[isbn];
     if (book) {
-        res.send(JSON.stringify(book, null, 4));
+      res.json(book);
     } else {
-        res.status(404).json({ message: "Book not found"});
+      res.status(404).json({ message: "Book not found" });
     }
- });
-  
+  } catch (error) {
+    console.error("Failed to get book by ISBN:", error);
+    res.status(500).json({ error: "Unable to retrieve book" });
+  }
+});
+
 // Get book details based on author
 public_users.get('/author/:author',function (req, res) {
   const author = req.params.author;
