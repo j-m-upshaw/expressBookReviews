@@ -19,9 +19,19 @@ public_users.post("/register", (req,res) => {
   res.status(201).json({ message: "User registered successfully" });
 });
 
-// Get the book list available in the shop
-public_users.get('/',function (req, res) {
-  res.send(JSON.stringify(books, null, 4));
+// Get the book list available in the shop(old version)
+// public_users.get('/',function (req, res) {
+//   res.send(JSON.stringify(books, null, 4));
+// });
+
+// Get the book list available in the shop (new version with error handling using try-catch/Promise)
+public_users.get("/", async (req, res) => {
+  try {
+    res.json(books);
+  } catch (error) {
+    console.error("Failed to get books:", error);
+    res.status(500).json({ error: "Unable to retrieve books" });
+  }
 });
 
 // Get book details based on ISBN
