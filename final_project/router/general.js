@@ -62,13 +62,29 @@ public_users.get('/isbn/:isbn', async (req, res) => {
 });
 
 // Get book details based on author
-public_users.get('/author/:author',function (req, res) {
-  const author = req.params.author;
-  const authoredBooks = Object.values(books).filter(book => book.author.toLowerCase() === author.toLowerCase());
-  if (authoredBooks.length > 0) {
-    res.send(JSON.stringify(authoredBooks, null, 4));
-  } else {
-    res.status(404).json({ message: "Books by this author not found" });
+// public_users.get('/author/:author',function (req, res) {
+//   const author = req.params.author;
+//   const authoredBooks = Object.values(books).filter(book => book.author.toLowerCase() === author.toLowerCase());
+//   if (authoredBooks.length > 0) {
+//     res.send(JSON.stringify(authoredBooks, null, 4));
+//   } else {
+//     res.status(404).json({ message: "Books by this author not found" });
+//   }
+// });
+
+// Get book details based on author (new version with error handling using try-catch/Async-await)
+public_users.get('/author/:author', async (req, res) => {
+  try {
+    const author = req.params.author;
+    const authoredBooks = Object.values(books).filter(book => book.author.toLowerCase() === author.toLowerCase());
+    if (authoredBooks.length > 0) {
+      res.json(authoredBooks);
+    } else {
+      res.status(404).json({ message: "Books by this author not found" });
+    }
+  } catch (error) {
+    console.error("Failed to get books by author:", error);
+    res.status(500).json({ error: "Unable to retrieve books" });
   }
 });
 
