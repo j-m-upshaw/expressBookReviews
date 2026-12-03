@@ -3,6 +3,7 @@ let books = require("./booksdb.js");
 let isValid = require("./auth_users.js").isValid;
 let users = require("./auth_users.js").users;
 const public_users = express.Router();
+const axios = require('axios');
 
 // Register a new user
 public_users.post("/register", (req,res) => {
@@ -25,12 +26,27 @@ public_users.post("/register", (req,res) => {
 // });
 
 // Get the book list available in the shop (new version with error handling using try-catch/Async-await)
+// public_users.get("/", async (req, res) => {
+//   try {
+//     res.json(books);
+//   } catch (error) {
+//     console.error("Failed to get books:", error);
+//     res.status(500).json({ error: "Unable to retrieve books" });
+//   }
+// });
+
 public_users.get("/", async (req, res) => {
   try {
-    res.json(books);
+    const response = await axios.get("http://localhost:5000/");
+
+    // Axios puts the response body in response.data
+    res.json(response.data);
   } catch (error) {
-    console.error("Failed to get books:", error);
-    res.status(500).json({ error: "Unable to retrieve books" });
+    console.error("Failed to retrieve books:", error.message);
+
+    res.status(502).json({
+      error: "Unable to retrieve books from the books service"
+    });
   }
 });
 
